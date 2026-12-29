@@ -1,17 +1,136 @@
 <!doctype html>
-<html lang="ko">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-    <meta name="theme-color" content="#000000" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <title>Workout Tracker</title>
-  </head>
-  <body>
-    <div id="app"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Workout">
+<title>Workout</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-512.png">
+<style>
+:root{
+  --bg:oklch(100% 0 0);--fg:oklch(0% 0 0);--card:oklch(96% 0 0);--muted:oklch(96% 0 0);
+  --mfg:oklch(40% 0 0);--accent:oklch(60% .28 30);--border:oklch(0% 0 0);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:oklch(0% 0 0);--fg:oklch(100% 0 0);--card:oklch(8% 0 0);--muted:oklch(12% 0 0);
+  --mfg:oklch(60% 0 0);--accent:oklch(65% .28 30);--border:oklch(100% 0 0);
+}}
+*,:before,:after{box-sizing:border-box;border:0 solid var(--border);margin:0;padding:0}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);-webkit-font-smoothing:antialiased;min-height:100dvh;font-family:Space Mono,monospace;line-height:1.5}
+button,input{font:inherit;color:inherit;background:none;letter-spacing:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+svg{display:block;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.s4{width:16px;height:16px}.s5{width:20px;height:20px}
+.num{font-variant-numeric:tabular-nums}
+.app{max-width:480px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;position:relative}
+.page{flex:1;padding:16px 16px 112px;display:flex;flex-direction:column}
+.err{margin:16px 16px 0;padding:8px 12px;border:2px solid var(--accent);color:var(--accent);font-size:14px;line-height:20px}
+
+/* Home */
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;height:36px}
+.arrow{width:44px;height:44px;margin:-4px -12px;display:flex;align-items:center;justify-content:center;color:var(--mfg)}
+.cal-title{font-size:14px;font-weight:600;line-height:20px}
+.dow,.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.dow{margin-bottom:4px}
+.dow div{text-align:center;font-size:10px;font-weight:500;color:var(--mfg);padding:4px 0;line-height:15px}
+.day{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:1;font-size:14px;line-height:20px;color:var(--mfg);font-variant-numeric:tabular-nums;user-select:none}
+.day.today{box-shadow:0 0 0 2px var(--fg)}
+.day.worked{background:var(--fg);color:var(--bg);font-weight:600}
+.day.sel{box-shadow:0 0 0 2px var(--accent);background:color-mix(in oklab,var(--accent) 20%,transparent);color:var(--fg);font-weight:600}
+.summary{margin-top:16px;text-align:center;font-size:14px;line-height:20px;color:var(--mfg)}
+.summary b{color:var(--fg);font-weight:600}
+.bar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;padding:8px 16px calc(16px + env(safe-area-inset-bottom));z-index:40;background:linear-gradient(to top,var(--bg),var(--bg) 50%,transparent)}
+.split{position:relative;display:flex}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;font-size:14px;font-weight:600;background:var(--fg);color:var(--bg);height:44px;padding:0 16px}
+.btn:disabled{opacity:.5}
+.btn.lg{height:56px;font-size:16px;font-weight:700;width:100%;padding:0 32px}
+.split .main{display:block;flex:1;min-width:0;line-height:56px;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.split .chev{width:44px;padding:0;flex:none;border-left:1px solid color-mix(in oklab,var(--bg) 20%,transparent)}
+.split .chev svg{transition:transform .15s}
+.split .chev[aria-expanded=true] svg{transform:rotate(180deg)}
+.menu{position:absolute;bottom:100%;margin-bottom:8px;left:0;right:0;background:var(--card);border:2px solid var(--border);overflow:hidden;z-index:50}
+.menu button{display:block;width:100%;text-align:left;padding:12px 16px;font-size:14px;line-height:20px;color:var(--fg)}
+.menu button.cur{background:color-mix(in oklab,var(--fg) 10%,transparent);font-weight:600}
+.menu button:disabled{color:var(--mfg)}
+.menu .tag{margin-left:8px;font-size:12px;line-height:16px;color:var(--mfg);font-weight:inherit}
+.menu button.nx:not(.cur){color:var(--mfg)}
+.menu hr{border-top:1px solid var(--border)}
+.menu .quiet{color:var(--mfg)}
+
+/* Setup */
+.intro{margin:8px 0 24px}
+h1{font-size:28px;line-height:1.5;font-weight:700;letter-spacing:-.025em}
+.sub{font-size:14px;line-height:20px;color:var(--mfg);margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.chip{position:relative;padding:8px 12px;font-size:14px;line-height:20px;font-weight:600;border:2px solid var(--border);user-select:none}
+.chip::after{content:"";position:absolute;inset:-4px -2px}
+.chip[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+h3{font-size:12px;line-height:16px;font-weight:600;color:var(--mfg);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em}
+.order{border:2px solid var(--border);margin-bottom:16px}
+.order li{list-style:none;display:flex;align-items:center;gap:8px;padding:8px 12px}
+.order li+li{border-top:2px solid var(--border)}
+.order .n{font-size:12px;font-weight:700;color:var(--mfg);width:20px;text-align:center}
+.order .nm{flex:1;font-size:14px;font-weight:600;line-height:20px;overflow-wrap:anywhere}
+.order .ctl{display:flex;gap:2px}
+.ib{position:relative;width:24px;height:24px;display:flex;align-items:center;justify-content:center;color:var(--mfg)}
+.ib::after{content:"";position:absolute;inset:-10px -1px;z-index:1}
+.ib:last-child::after{right:-12px}
+.ib:disabled{color:color-mix(in oklab,var(--mfg) 30%,transparent)}
+.add{position:relative;display:flex;align-items:center;gap:8px;font-size:14px;line-height:20px;font-weight:600;color:var(--mfg);margin-bottom:16px;align-self:flex-start}
+.add::after{content:"";position:absolute;inset:-12px -4px}
+.addrow{display:flex;align-items:center;gap:8px;margin-bottom:16px}
+.addrow input{flex:1;min-width:0;height:44px;padding:0 12px;border:2px solid var(--border);font-size:14px;font-weight:600}
+.addrow input:focus{outline:none;box-shadow:0 0 0 2px var(--accent)}
+.addrow .x{width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--mfg)}
+
+/* Workout */
+.wpage{flex:1;padding:16px 16px 32px}
+.whead{display:flex;align-items:center;justify-content:space-between;padding:12px 0;margin-bottom:16px;position:sticky;top:0;background:var(--bg);z-index:40}
+.resting .whead{z-index:101;background:transparent}
+.elapsed{font-size:20px;line-height:28px;font-weight:700}
+.resting .elapsed,.resting .whead .btn{filter:brightness(.15)}
+.card{border:1px solid var(--border);background:var(--card)}
+.card-h{padding:12px 16px;border-bottom:1px solid var(--border);font-size:16px;line-height:24px;font-weight:600;letter-spacing:-.025em;overflow-wrap:anywhere}
+.card-b{padding:8px 16px 16px}
+.grid{display:grid;grid-template-columns:40px 1fr 48px;align-items:center;gap:8px}
+.cols{padding:8px 0;font-size:12px;line-height:16px;font-weight:500;color:var(--mfg);text-align:center}
+.row{min-height:48px;padding:4px 0}
+.row.done{background:color-mix(in oklab,var(--fg) 10%,transparent)}
+.row .sn{font-size:14px;font-weight:600;color:var(--mfg);text-align:center}
+.ck{width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--mfg)}
+.done .ck{color:var(--fg);background:color-mix(in oklab,var(--fg) 15%,transparent)}
+.cell{height:44px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:16px;line-height:24px}
+.done .cell{opacity:.5}
+.cell.ov{color:var(--accent)}
+.done .cell.ov,.done .cell.live{opacity:1}
+.done .cell.ov{border-color:color-mix(in oklab,var(--border) 50%,transparent)}
+.cell.open{border-color:var(--border);color:var(--mfg)}
+.cols svg{margin:0 auto}
+
+/* Rest */
+.rest{position:fixed;inset:0;background:color-mix(in oklab,#000 85%,transparent);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;z-index:100}
+.rest .lbl{font-size:20px;line-height:28px;font-weight:500;color:color-mix(in oklab,#fff 70%,transparent)}
+.rest .t{font-size:48px;line-height:1;font-weight:700;letter-spacing:.05em;color:#fff}
+.rest .t.warn,.rest .t.over{color:var(--accent)}
+.rest .t.warn,.rest .t.over{animation:pulse 2s cubic-bezier(.4,0,.6,1) infinite}
+.track{width:200px;height:4px;background:color-mix(in oklab,#fff 15%,transparent);overflow:hidden}
+.fill{height:100%;background:#fff;transition:width 1s linear}
+.fill.over{transition:none}
+.fill.warn{background:var(--accent)}
+.ro{font-size:20px;line-height:28px;font-weight:600;color:var(--accent);opacity:.85}
+.rest .btn{min-width:100px}
+@keyframes pulse{50%{opacity:.5}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<body>
+<div class="app" id="app"></div>
+<script type="module" src="app.js"></script>
+</body>
 </html>

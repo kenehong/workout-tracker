@@ -1,12 +1,14 @@
 # Workout
 
-A minimal weight training logger. Log sets, track history, nothing else.
+A minimal workout logger. One exercise a day, check off sets, rest 60 seconds.
 
 ## What it does
 
-- Log exercises by muscle group (Chest, Back, Legs, Shoulders, Arms, Core)
-- Record sets, reps, and weight per exercise
-- View workout history on a calendar
+- Rotate through your own routine, one exercise a day
+- One set row to start; checking it adds the next
+- Fixed 60-second rest with an end sound while the app is open, and overtime shown
+- Rest time recorded for each set
+- Calendar of the days you worked out; skipped days aren't recorded
 - Works offline after first load
 - Installable as a PWA on mobile and desktop
 
@@ -28,23 +30,26 @@ A minimal weight training logger. Log sets, track history, nothing else.
 
 ## Development
 
-```bash
-npm install
-npm run dev
-```
-
-Build for production:
+No build step. Serve the folder with any static server:
 
 ```bash
-npm run build
-npm run preview
+npx serve .
+node check.mjs   # logic checks
 ```
+
+Pushing to `main` deploys to GitHub Pages.
 
 ## Data
 
-All data is stored locally in your browser using IndexedDB (`WorkoutTrackerDB`). No data leaves your device.
+All data stays in your browser (`localStorage`, key `workout.v1`). No data leaves your device.
 
-To back up: use your browser's built-in export tools, or clear site data to wipe everything.
+Upgrading from v1–v2: your routine and workout days are imported once from the old IndexedDB database (`WorkoutTrackerDB`), including each day's heaviest set. The old database is left in place.
+
+## Versions
+
+- **v3** — Sets and rest only, fixed 60s rest with overtime, rest per set, no build step
+- **v2** — Custom routine setup, Sunday-first calendar, day stats
+- **v1** — Sets, reps and weight, calendar, rest timer, PWA
 
 ## License
 

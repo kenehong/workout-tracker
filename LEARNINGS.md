@@ -1,12 +1,7 @@
 # Learnings - Workout Tracker
 
-- Dexie v4 사용 중. IndexedDB 인덱스는 stores()에서 comma-separated로 선언.
-- vite-plugin-pwa v1.2.0 — registerType: 'autoUpdate'로 SW 자동 갱신.
-- base: '/workout-tracker/' 설정됨 — 배포 시 서브패스 주의.
-- 세션 date 필드는 'YYYY-MM-DD' 문자열, startedAt/finishedAt은 epoch ms.
-- exercises 시드는 seedExercises()로 앱 초기화 시 1회 실행 필요.
-- React 19 + Tailwind CSS v4 + shadcn/ui (New York style) 사용 중. Preact에서 마이그레이션 완료.
-- vite v6 사용 — vite-plugin-pwa 1.2.0이 vite 8 peer dep 미지원이라 다운그레이드.
-- shadcn/ui는 JSX (TSX 아님). 컴포넌트는 src/components/ui/에 수동 생성.
-- 다크모드: .dark 클래스 + prefers-color-scheme 감지 (main.jsx). oklch 컬러 토큰.
-- @/ path alias 설정됨 (vite.config.js resolve.alias).
+- v3부터 빌드 없음 — React/Vite/Dexie 제거. 정적 파일만 Pages로 배포.
+- Pages 경로는 `/workout-tracker/` — manifest/sw는 상대 경로(`./`) 사용.
+- v2의 vite-plugin-pwa SW도 `sw.js` 같은 경로라 새 SW가 대체하고, activate에서 옛 workbox 캐시를 지움.
+- 세션 date는 'YYYY-MM-DD' 문자열(로컬 날짜).
+- v1–v2 무게 단위는 lbs. 가져온 기록의 `lifts: [[weight, reps], ...]`는 캘린더 날짜 선택 시 최고 세트로만 표시.

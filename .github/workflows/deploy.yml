@@ -21,12 +21,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: npm
-      - run: npm ci --legacy-peer-deps
-      - run: npm run build
+      - run: node check.mjs
+      - run: mkdir site && cp index.html app.js sw.js manifest.webmanifest icon.svg icon-512.png site/
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: site
 
   deploy:
     needs: build
